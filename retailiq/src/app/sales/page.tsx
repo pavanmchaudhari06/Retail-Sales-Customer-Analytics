@@ -2,7 +2,7 @@
 import { useData } from '@/lib/context';
 import { calculateRevenueByPeriod, calculateCategoryMetrics, calculateRegionMetrics, calculateChannelMetrics, calculatePaymentMetrics } from '@/lib/metrics';
 import { formatCurrency } from '@/lib/utils';
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, LineChart, Line, CartesianGrid, PieChart, Pie, Cell } from 'recharts';
 
 const COLORS = ['#2563eb', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899'];
@@ -10,16 +10,16 @@ const COLORS = ['#2563eb', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899'
 export default function SalesPage() {
   const { filteredData } = useData();
   const [granularity, setGranularity] = useState<'month' | 'quarter' | 'year'>('month');
+  const byPeriod = useMemo(() => calculateRevenueByPeriod(filteredData, granularity), [filteredData, granularity]);
+  const categories = useMemo(() => calculateCategoryMetrics(filteredData), [filteredData]);
+  const regions = useMemo(() => calculateRegionMetrics(filteredData), [filteredData]);
+  const channels = useMemo(() => calculateChannelMetrics(filteredData), [filteredData]);
+  const payments = useMemo(() => calculatePaymentMetrics(filteredData), [filteredData]);
+
+  const totalRev = useMemo(() => filteredData.reduce((a, r) => a + r.sales_amount, 0), [filteredData]);
+  const totalProfit = useMemo(() => filteredData.reduce((a, r) => a + r.profit_amount, 0), [filteredData]);
+
   if (filteredData.length === 0) return <div className="text-center py-20 text-gray-500">Loading...</div>;
-
-  const byPeriod = calculateRevenueByPeriod(filteredData, granularity);
-  const categories = calculateCategoryMetrics(filteredData);
-  const regions = calculateRegionMetrics(filteredData);
-  const channels = calculateChannelMetrics(filteredData);
-  const payments = calculatePaymentMetrics(filteredData);
-
-  const totalRev = filteredData.reduce((a, r) => a + r.sales_amount, 0);
-  const totalProfit = filteredData.reduce((a, r) => a + r.profit_amount, 0);
   const totalCost = totalRev - totalProfit;
 
   return (

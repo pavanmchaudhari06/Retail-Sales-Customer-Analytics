@@ -4,17 +4,17 @@ import { calculateKPIs, calculateCategoryMetrics, calculateRegionMetrics } from 
 import { generateInsights } from '@/lib/insights';
 import { formatCurrency, formatPercent } from '@/lib/utils';
 import { exportCSV, exportExcel } from '@/lib/exports';
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 
 export default function ReportsPage() {
   const { filteredData, filters, datasetName } = useData();
   const [reportType, setReportType] = useState<string>('executive');
-  if (filteredData.length === 0) return <div className="text-center py-20 text-gray-500">Loading...</div>;
+  const kpis = useMemo(() => calculateKPIs(filteredData), [filteredData]);
+  const cats = useMemo(() => calculateCategoryMetrics(filteredData), [filteredData]);
+  const regions = useMemo(() => calculateRegionMetrics(filteredData), [filteredData]);
+  const insights = useMemo(() => generateInsights(filteredData), [filteredData]);
 
-  const kpis = calculateKPIs(filteredData);
-  const cats = calculateCategoryMetrics(filteredData);
-  const regions = calculateRegionMetrics(filteredData);
-  const insights = generateInsights(filteredData);
+  if (filteredData.length === 0) return <div className="text-center py-20 text-gray-500">Loading...</div>;
 
   const titles: Record<string, string> = {
     executive: 'Executive Sales Report',

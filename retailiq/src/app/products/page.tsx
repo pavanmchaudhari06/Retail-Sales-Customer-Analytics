@@ -2,16 +2,17 @@
 import { useData } from '@/lib/context';
 import { calculateProductMetrics, calculateCategoryMetrics } from '@/lib/metrics';
 import { formatCurrency } from '@/lib/utils';
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, ScatterChart, Scatter, CartesianGrid } from 'recharts';
 
 export default function ProductsPage() {
   const { filteredData } = useData();
   const [topN, setTopN] = useState(10);
+  const products = useMemo(() => calculateProductMetrics(filteredData), [filteredData]);
+  const categories = useMemo(() => calculateCategoryMetrics(filteredData), [filteredData]);
+
   if (filteredData.length === 0) return <div className="text-center py-20 text-gray-500">Loading...</div>;
 
-  const products = calculateProductMetrics(filteredData);
-  const categories = calculateCategoryMetrics(filteredData);
   const topProducts = products.slice(0, topN);
   const bottomProducts = products.slice(-10).reverse();
 

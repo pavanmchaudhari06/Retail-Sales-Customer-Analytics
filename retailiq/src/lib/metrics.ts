@@ -35,7 +35,11 @@ export function calculateKPIs(data: Transaction[], previousData?: Transaction[])
 
   const margin = totalRevenue > 0 ? totalProfit / totalRevenue : 0;
   const aov = totalOrders > 0 ? totalRevenue / totalOrders : 0;
-  const repeatRate = totalCustomers > 0 ? 1 - (new Set(data.filter((r) => data.filter((x) => x.customer_id === r.customer_id).length === 1).map((r) => r.customer_id)).size / totalCustomers) : 0;
+  const purchaseCounts = new Map<string, number>();
+  data.forEach((r) => purchaseCounts.set(r.customer_id, (purchaseCounts.get(r.customer_id) || 0) + 1));
+  let oneTimeBuyers = 0;
+  purchaseCounts.forEach((c) => { if (c === 1) oneTimeBuyers++; });
+  const repeatRate = totalCustomers > 0 ? 1 - oneTimeBuyers / totalCustomers : 0;
   const returnRate = data.length > 0 ? returnedCount / data.length : 0;
 
   return [

@@ -1,5 +1,5 @@
 'use client';
-import { createContext, useContext, useState, useEffect, useCallback, type ReactNode } from 'react';
+import { createContext, useContext, useState, useEffect, useCallback, useMemo, type ReactNode } from 'react';
 import type { Transaction, FilterState } from '@/lib/types';
 import { DEFAULT_FILTERS } from '@/lib/types';
 import { loadDemoData, processRawData, applyFilters, getUniqueValues } from '@/lib/data';
@@ -24,9 +24,9 @@ export function DataProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(false);
   const [datasetName, setDatasetName] = useState('');
 
-  const filteredData = applyFilters(rawData, filters);
+  const filteredData = useMemo(() => applyFilters(rawData, filters), [rawData, filters]);
 
-  const filterOptions = {
+  const filterOptions = useMemo(() => ({
     regions: getUniqueValues(rawData, 'region'),
     states: getUniqueValues(rawData, 'customer_state'),
     cities: getUniqueValues(rawData, 'customer_city'),
@@ -39,7 +39,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
     paymentMethods: getUniqueValues(rawData, 'payment_method'),
     salesChannels: getUniqueValues(rawData, 'sales_channel'),
     storeTypes: getUniqueValues(rawData, 'store_type'),
-  };
+  }), [rawData]);
 
   const loadDataset = useCallback(async (name: string) => {
     setLoading(true);

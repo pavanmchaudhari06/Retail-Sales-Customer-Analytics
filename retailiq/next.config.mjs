@@ -1,9 +1,4 @@
 /** @type {import('next').NextConfig} */
-const nextConfig = {
-  experimental: {
-    serverComponentsExternalPackages: ['sql.js'],
-  },
-  output: 'standalone',
-};
+const nextConfig = {};
 
 export default nextConfig;

@@ -151,17 +151,32 @@ retailiq/
 
 ## Deploy to Vercel
 
-1. Push to GitHub
-2. Import in Vercel dashboard
-3. Framework: Next.js (auto-detected)
-4. Deploy
+This folder is a self-contained Next.js app and deploys with **zero configuration**.
 
-Or CLI:
+### Option A — Git integration (recommended)
+
+1. Push this repository to GitHub (already done).
+2. In [vercel.com](https://vercel.com) → **Add New → Project** → import `Retail-Sales-Customer-Analytics`.
+3. **Important (monorepo):** under *Root Directory*, set **`retailiq`**.
+4. Framework Preset auto-detects **Next.js** (pinned in `vercel.json`). No env vars required.
+5. Click **Deploy**.
+
+### Option B — Vercel CLI
 
 ```bash
+cd retailiq
 npm i -g vercel
-vercel --prod
+vercel          # preview
+vercel --prod   # production
 ```
+
+### Deployment notes
+
+- Demo CSVs are served as static assets from `public/` (cache headers preconfigured in `vercel.json`).
+- No database or API keys needed — analytics run fully client-side; `.env.example` documents optional future vars.
+- Build command: `next build` · Output: `.next` (default). `output: 'standalone'` was intentionally removed as it targets Docker, not Vercel.
+
+> Note: the repository root contains a separate static dashboard (`index.html`) with its own `vercel.json`. Deploying from root gives you that static site; deploying with Root Directory `retailiq` gives you this application.
 
 ## Unit Tests
 

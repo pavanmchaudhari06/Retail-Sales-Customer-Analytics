@@ -3,15 +3,16 @@ import { useData } from '@/lib/context';
 import { calculateRFM, aggregateSegments } from '@/lib/rfm';
 import { formatCurrency } from '@/lib/utils';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from 'recharts';
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 
 export default function RFMPage() {
   const { filteredData } = useData();
   const [selectedSegment, setSelectedSegment] = useState<string | null>(null);
+  const rfm = useMemo(() => calculateRFM(filteredData), [filteredData]);
+  const segments = useMemo(() => aggregateSegments(rfm), [rfm]);
+
   if (filteredData.length === 0) return <div className="text-center py-20 text-gray-500">Loading...</div>;
 
-  const rfm = calculateRFM(filteredData);
-  const segments = aggregateSegments(rfm);
   const filtered = selectedSegment ? rfm.filter((r) => r.segment === selectedSegment) : rfm;
 
   return (

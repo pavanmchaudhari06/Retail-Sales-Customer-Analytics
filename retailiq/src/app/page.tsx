@@ -3,17 +3,18 @@ import { useData } from '@/lib/context';
 import { KPICard } from '@/components/KPICard';
 import { calculateKPIs, calculateRevenueByPeriod, calculateCategoryMetrics, calculateRegionMetrics, calculateProductMetrics } from '@/lib/metrics';
 import { formatCurrency } from '@/lib/utils';
+import { useMemo } from 'react';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, LineChart, Line, CartesianGrid } from 'recharts';
 
 export default function OverviewPage() {
   const { filteredData } = useData();
-  if (filteredData.length === 0) return <div className="text-center py-20 text-gray-500">Loading data...</div>;
+  const kpis = useMemo(() => calculateKPIs(filteredData), [filteredData]);
+  const monthly = useMemo(() => calculateRevenueByPeriod(filteredData, 'month'), [filteredData]);
+  const categories = useMemo(() => calculateCategoryMetrics(filteredData), [filteredData]);
+  const regions = useMemo(() => calculateRegionMetrics(filteredData), [filteredData]);
+  const topProducts = useMemo(() => calculateProductMetrics(filteredData).slice(0, 10), [filteredData]);
 
-  const kpis = calculateKPIs(filteredData);
-  const monthly = calculateRevenueByPeriod(filteredData, 'month');
-  const categories = calculateCategoryMetrics(filteredData);
-  const regions = calculateRegionMetrics(filteredData);
-  const topProducts = calculateProductMetrics(filteredData).slice(0, 10);
+  if (filteredData.length === 0) return <div className="text-center py-20 text-gray-500">Loading data...</div>;
 
   return (
     <div className="space-y-6">

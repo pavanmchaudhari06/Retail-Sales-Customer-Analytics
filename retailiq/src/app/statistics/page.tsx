@@ -1,7 +1,7 @@
 'use client';
 import { useData } from '@/lib/context';
 import { descriptiveStats, histogram, correlationMatrix } from '@/lib/stats';
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts';
 
 const NUM_FIELDS = ['sales_amount', 'profit_amount', 'quantity', 'unit_price', 'discount_percent', 'customer_age', 'customer_rating'] as const;
@@ -9,15 +9,19 @@ const NUM_FIELDS = ['sales_amount', 'profit_amount', 'quantity', 'unit_price', '
 export default function StatisticsPage() {
   const { filteredData } = useData();
   const [selectedField, setSelectedField] = useState<string>('sales_amount');
+
+  const values = useMemo(() => filteredData.map((r) => Number(r[selectedField as keyof typeof r])).filter((v) => !isNaN(v) && isFinite(v)), [filteredData, selectedField]);
+  const stats = useMemo(() => descriptiveStats(values), [values]);
+  const hist = useMemo(() => histogram(values, 25), [values]);
+
+  const corr = useMemo(() => {
+    const corrData: Record<string, number[]> = {};
+    NUM_FIELDS.forEach((f) => { corrData[f] = filteredData.map((r) => Number(r[f])).filter((v) => !isNaN(v)); });
+    return correlationMatrix(corrData);
+  }, [filteredData]);
+
   if (filteredData.length === 0) return <div className="text-center py-20 text-gray-500">Loading...</div>;
 
-  const values = filteredData.map((r) => Number(r[selectedField as keyof typeof r])).filter((v) => !isNaN(v) && isFinite(v));
-  const stats = descriptiveStats(values);
-  const hist = histogram(values, 25);
-
-  const corrData: Record<string, number[]> = {};
-  NUM_FIELDS.forEach((f) => { corrData[f] = filteredData.map((r) => Number(r[f])).filter((v) => !isNaN(v)); });
-  const corr = correlationMatrix(corrData);
 
   return (
     <div className="space-y-6">

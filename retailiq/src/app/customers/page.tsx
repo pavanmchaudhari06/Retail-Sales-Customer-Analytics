@@ -3,28 +3,34 @@ import { useData } from '@/lib/context';
 import { calculateKPIs, calculateTopCustomers, calculateRegionMetrics } from '@/lib/metrics';
 import { KPICard } from '@/components/KPICard';
 import { formatCurrency } from '@/lib/utils';
+import { useMemo } from 'react';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
 
 const COLORS = ['#2563eb', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6'];
 
 export default function CustomersPage() {
   const { filteredData } = useData();
-  if (filteredData.length === 0) return <div className="text-center py-20 text-gray-500">Loading...</div>;
+  const kpis = useMemo(() => calculateKPIs(filteredData), [filteredData]);
+  const topCustomers = useMemo(() => calculateTopCustomers(filteredData).slice(0, 15), [filteredData]);
+  const regions = useMemo(() => calculateRegionMetrics(filteredData), [filteredData]);
 
-  const kpis = calculateKPIs(filteredData);
-  const topCustomers = calculateTopCustomers(filteredData).slice(0, 15);
-  const regions = calculateRegionMetrics(filteredData);
+  const totalCustomers = useMemo(() => new Set(filteredData.map((r) => r.customer_id)).size, [filteredData]);
+  const repeatCount = useMemo(() => {
+    const counts = new Map<string, number>();
+    filteredData.forEach((r) => counts.set(r.customer_id, (counts.get(r.customer_id) || 0) + 1));
+    let n = 0;
+    counts.forEach((c) => { if (c > 1) n++; });
+    return n;
+  }, [filteredData]);
 
-  const totalCustomers = new Set(filteredData.map((r) => r.customer_id)).size;
-  const repeatCustomers = filteredData.reduce((acc, r) => { acc[r.customer_id] = (acc[r.customer_id] || 0) + 1; return acc; }, {} as Record<string, number>);
-  const repeatCount = Object.values(repeatCustomers).filter((c) => c > 1).length;
-
-  const segmentData = Object.entries(filteredData.reduce((acc, r) => {
+  const segmentData = useMemo(() => Object.entries(filteredData.reduce((acc, r) => {
     if (!acc[r.customer_segment]) acc[r.customer_segment] = { revenue: 0, count: new Set<string>() };
     acc[r.customer_segment].revenue += r.sales_amount;
     acc[r.customer_segment].count.add(r.customer_id);
     return acc;
-  }, {} as Record<string, { revenue: number; count: Set<string> }>)).map(([segment, v]) => ({ segment, revenue: v.revenue, customers: v.count.size })).sort((a, b) => b.revenue - a.revenue);
+  }, {} as Record<string, { revenue: number; count: Set<string> }>)).map(([segment, v]) => ({ segment, revenue: v.revenue, customers: v.count.size })).sort((a, b) => b.revenue - a.revenue), [filteredData]);
+
+  if (filteredData.length === 0) return <div className="text-center py-20 text-gray-500">Loading...</div>;
 
   return (
     <div className="space-y-6">
