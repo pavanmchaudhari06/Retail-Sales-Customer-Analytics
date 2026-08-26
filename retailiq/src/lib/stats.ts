@@ -80,3 +80,61 @@ export function boxPlotStats(values: number[]): { min: number; q1: number; media
   const outliers = clean.filter((v) => v < lowerFence || v > upperFence);
   return { min: Math.max(clean[0], lowerFence), q1, median: clean[Math.floor(n / 2)], q3, max: Math.min(clean[n - 1], upperFence), outliers };
 }
+
+export interface RegressionResult {
+  slope: number;
+  intercept: number;
+  r2: number;
+}
+
+/** Ordinary least squares fit y = intercept + slope*x over paired samples. */
+export function simpleLinearRegression(x: number[], y: number[]): RegressionResult {
+  const n = Math.min(x.length, y.length);
+  if (n < 2) return { slope: 0, intercept: 0, r2: 0 };
+
+  let sx = 0, sy = 0, sxx = 0, sxy = 0;
+  for (let i = 0; i < n; i++) {
+    sx += x[i];
+    sy += y[i];
+    sxx += x[i] * x[i];
+    sxy += x[i] * y[i];
+  }
+  const denom = n * sxx - sx * sx;
+  const slope = denom !== 0 ? (n * sxy - sx * sy) / denom : 0;
+  const intercept = (sy - slope * sx) / n;
+
+  const meanY = sy / n;
+  let ssRes = 0, ssTot = 0;
+  for (let i = 0; i < n; i++) {
+    const pred = intercept + slope * x[i];
+    ssRes += (y[i] - pred) ** 2;
+    ssTot += (y[i] - meanY) ** 2;
+  }
+  const r2 = ssTot !== 0 ? 1 - ssRes / ssTot : 0;
+  return { slope, intercept, r2 };
+}
+
+export interface ForecastPoint {
+  period: string;
+  actual: number | null;
+  forecast: number;
+}
+
+/** Fit OLS on an ordered series and extend it by `horizon` steps. */
+export function forecastSeries(periods: string[], values: number[], horizon = 6): ForecastPoint[] {
+  const x = periods.map((_, i) => i + 1);
+  const { slope, intercept } = simpleLinearRegression(x, values);
+
+  const points: ForecastPoint[] = periods.map((p, i) => ({ period: p, actual: values[i], forecast: intercept + slope * (i + 1) }));
+
+  let year = Number(periods[periods.length - 1]?.slice(0, 4)) || new Date().getFullYear();
+  let month = Number(periods[periods.length - 1]?.slice(5, 7)) || 12;
+  const lastX = periods.length;
+
+  for (let h = 1; h <= horizon; h++) {
+    month += 1;
+    if (month > 12) { month = 1; year += 1; }
+    points.push({ period: `${year}-${String(month).padStart(2, '0')}`, actual: null, forecast: intercept + slope * (lastX + h) });
+  }
+  return points;
+}

@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { calculateKPIs, calculateRevenueByPeriod, calculateCategoryMetrics } from '@/lib/metrics';
 import { calculateRFM, aggregateSegments } from '@/lib/rfm';
-import { descriptiveStats, histogram, correlationMatrix } from '@/lib/stats';
+import { descriptiveStats, histogram, correlationMatrix, simpleLinearRegression, forecastSeries } from '@/lib/stats';
 import { detectDataQuality, cleanData, validateSchema } from '@/lib/validation';
 import { formatCurrency, formatNumber, formatPercent, calculateChange } from '@/lib/utils';
 import type { Transaction } from '@/lib/types';
@@ -154,5 +154,38 @@ describe('Utils', () => {
     const result = calculateChange(150, 100);
     expect(result.value).toBe(50);
     expect(result.percent).toBe(0.5);
+  });
+});
+
+describe('Regression & Forecasting', () => {
+  const x = [1, 2, 3, 4, 5];
+  const y = [10, 20, 30, 40, 50];
+
+  it('fits a perfect line with r2 = 1', () => {
+    const reg = simpleLinearRegression(x, y);
+    expect(reg.slope).toBeCloseTo(10);
+    expect(reg.intercept).toBeCloseTo(0);
+    expect(reg.r2).toBeCloseTo(1);
+  });
+
+  it('reports r2 within [0,1] on noisy data', () => {
+    const reg = simpleLinearRegression([1, 2, 3, 4], [12, 19, 33, 39]);
+    expect(reg.r2).toBeGreaterThan(0.9);
+    expect(reg.r2).toBeLessThanOrEqual(1);
+  });
+
+  it('returns zero model for insufficient data', () => {
+    const reg = simpleLinearRegression([1], [5]);
+    expect(reg.slope).toBe(0);
+    expect(reg.r2).toBe(0);
+  });
+
+  it('extends the series by horizon months with null actuals', () => {
+    const pts = forecastSeries(['2024-01', '2024-02', '2024-03'], [100, 200, 300], 6);
+    expect(pts.length).toBe(9);
+    expect(pts[3].actual).toBeNull();
+    expect(pts[3].period).toBe('2024-04');
+    expect(pts[8].period).toBe('2024-09');
+    expect(pts[8].forecast).toBeCloseTo(900);
   });
 });

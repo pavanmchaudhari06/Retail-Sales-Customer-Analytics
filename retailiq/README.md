@@ -149,6 +149,20 @@ retailiq/
   public/                 # Static assets (demo CSVs)
 ```
 
+## API
+
+REST route handlers (Node runtime) complement the client engine:
+
+| Endpoint | Description |
+|---|---|
+| `GET /api/health` | Liveness + available datasets |
+| `GET /api/analytics/summary?dataset=retail_sales_demo` | Server-side KPIs, category table, monthly series |
+| `GET /api/data/quality?dataset=retail_sales_test` | Server-side quality scan (missing/dupes/outliers) |
+
+Errors use proper status codes (`400` unknown dataset, `404` empty, `500` logged failure). Structured JSON logs via `src/lib/server/log.ts`.
+
+Full specification & requirement-by-requirement implementation audit: [`../report.md`](../report.md).
+
 ## Deploy to Vercel
 
 This folder is a self-contained Next.js app and deploys with **zero configuration**.
