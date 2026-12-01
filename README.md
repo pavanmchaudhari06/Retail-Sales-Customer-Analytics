@@ -208,16 +208,29 @@ Full results: `reports/sql_analysis_results.md`, `reports/sql_results/`.
 
 ## Power BI Dashboard (Phase 7)
 
-A step-by-step guide with all DAX measures is in
-`reports/powerbi_build_guide.md` and `powerbi/dax_measures.md` (input data is
-already prepared in `data/cleaned/`).
+**Status: Completed.** The interactive Power BI report contains four pages.
 
-| Page | Contents |
-|---|---|
-| **1 — Executive Overview** | 6 KPI cards, revenue & profit trends, sales by category/region, top-10 products, 5 sync slicers |
-| **2 — Sales Analytics** | Revenue/profit/quantity trends, category & sub-category performance, product ranking, Region→State→City drill-down |
-| **3 — Customer Analytics** | Customers, new vs returning, RFM segments, revenue by segment, purchase frequency |
-| **4 — Product & Profitability** | Top products by sales/profit, low-margin products, sales-vs-profit and discount-vs-margin scatters |
+[Download Power BI Dashboard (.pbix)](powerbi/Retail-Sales-Customer-Analytics-Final.pbix)
+
+### Dashboard Screenshots
+
+**1. Executive Overview**
+
+![Executive Overview](executive-overview.png.png)
+
+**2. Sales Analytics**
+
+![Sales Analytics](sales-analytics.png.png)
+
+**3. Customer Analytics**
+
+![Customer Analytics](customer-analytics.png.png)
+
+**4. Product & Profitability**
+
+![Product & Profitability](product-profitability.png.png)
+
+DAX reference: `powerbi/dax_measures.md`.
 
 ---
 
@@ -317,8 +330,7 @@ python python/build_notebooks.py
 python -m nbconvert --to notebook --execute --inplace notebooks/*.ipynb
 ```
 
-Then follow `reports/powerbi_build_guide.md` (≈30 min) to assemble the
-Power BI dashboard from `data/cleaned/`.
+The completed Power BI report is available at `powerbi/Retail-Sales-Customer-Analytics-Final.pbix`.
 
 ## Live Demo (Vercel)
 
